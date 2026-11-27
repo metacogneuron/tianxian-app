@@ -6,12 +6,12 @@
 
 学 · 拼 · 木 · 书
 
-[![Latest release](https://img.shields.io/github/v/release/lazy-monster/tianxian-app?label=download&sort=semver)](https://github.com/lazy-monster/tianxian-app/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/lazy-monster/tianxian-app/total)](https://github.com/lazy-monster/tianxian-app/releases)
-[![Build](https://github.com/lazy-monster/tianxian-app/actions/workflows/build.yml/badge.svg)](https://github.com/lazy-monster/tianxian-app/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/metacogneuron/tianxian-app?label=download&sort=semver)](https://github.com/metacogneuron/tianxian-app/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/metacogneuron/tianxian-app/total)](https://github.com/metacogneuron/tianxian-app/releases)
+[![Build](https://github.com/metacogneuron/tianxian-app/actions/workflows/build.yml/badge.svg)](https://github.com/metacogneuron/tianxian-app/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 
-### → [**Download the APK**](https://github.com/lazy-monster/tianxian-app/releases/latest) ←
+### → [**Download the APK**](https://github.com/metacogneuron/tianxian-app/releases/latest) ←
 
 No ads, no tracking, no subscription. If Tianxian helps you, a ⭐ is appreciated.
 
@@ -33,7 +33,7 @@ offline app — and your progress is measured in characters you can actually rea
 
 ## Install
 
-1. Download `tianxian-<version>.apk` from the [latest release](https://github.com/lazy-monster/tianxian-app/releases/latest).
+1. Download `tianxian-<version>.apk` from the [latest release](https://github.com/metacogneuron/tianxian-app/releases/latest).
 2. Open it on your phone (Android 8.0+). Allow "install from unknown sources" when asked — that's
    normal for apps outside the Play Store.
 3. Done. After that, **Settings → Updates** checks for new releases and installs them in place —

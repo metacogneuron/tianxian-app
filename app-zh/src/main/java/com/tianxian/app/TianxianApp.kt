@@ -24,7 +24,7 @@ class TianxianApp : Application(), GraphHolder {
             language = Lang.ZH,
             appName = "Tianxian",
             slug = "tianxian",
-            updateRepo = "lazy-monster/tianxian-app",   // in-app updater polls this repo's latest release
+            updateRepo = "metacogneuron/tianxian-app",   // in-app updater polls this repo's latest release
             userAgent = "tianxian-app",
             backupId = "tianxian",
             // Accept the legacy "scholar" id so backups made before the rebrand still restore.
