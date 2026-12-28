@@ -1,6 +1,7 @@
 package com.tianxian.core.di
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.widget.Toast
 import com.tianxian.core.audio.SoundFx
 import com.tianxian.core.audio.Speaker
@@ -50,13 +51,18 @@ class AppGraph(context: Context, val config: AppConfig) {
         }
 
     val speaker by lazy {
-        Speaker(app) { problem ->
+        Speaker(app) { problem, detail ->
             val message = when (problem) {
                 SpeechProblem.NO_ENGINE -> "No speech engine found. Check text-to-speech settings."
                 SpeechProblem.NO_VOICE -> "Chinese voice missing. Install it in text-to-speech settings."
-                SpeechProblem.PLAYBACK_FAILED -> "Audio failed to play. Check text-to-speech settings."
+                SpeechProblem.NO_NETWORK -> "The Chinese voice needs an internet connection."
+                SpeechProblem.NO_OUTPUT -> "The phone could not play the audio. Close other audio apps and try again."
+                SpeechProblem.ENGINE_FAILED -> "The speech engine failed. Update it or restart the phone."
             }
             Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+            if (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                Toast.makeText(app, detail, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
