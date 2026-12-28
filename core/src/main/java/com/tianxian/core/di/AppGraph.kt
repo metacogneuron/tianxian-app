@@ -1,8 +1,10 @@
 package com.tianxian.core.di
 
 import android.content.Context
+import android.widget.Toast
 import com.tianxian.core.audio.SoundFx
 import com.tianxian.core.audio.Speaker
+import com.tianxian.core.audio.SpeechProblem
 import com.tianxian.core.data.SettingsStore
 import com.tianxian.core.data.backup.BackupManager
 import com.tianxian.core.data.content.ContentStore
@@ -47,7 +49,16 @@ class AppGraph(context: Context, val config: AppConfig) {
             _segmenter ?: MaxMatchSegmenter(content.loadVocabulary()).also { _segmenter = it }
         }
 
-    val speaker by lazy { Speaker(app) }
+    val speaker by lazy {
+        Speaker(app) { problem ->
+            val message = when (problem) {
+                SpeechProblem.NO_ENGINE -> "No speech engine found. Check text-to-speech settings."
+                SpeechProblem.NO_VOICE -> "Chinese voice missing. Install it in text-to-speech settings."
+                SpeechProblem.PLAYBACK_FAILED -> "Audio failed to play. Check text-to-speech settings."
+            }
+            Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+        }
+    }
 
     /** Checks GitHub Releases and installs the APK — in-app self-update for the sideloaded build. */
     val updater by lazy { Updater(app, config) }

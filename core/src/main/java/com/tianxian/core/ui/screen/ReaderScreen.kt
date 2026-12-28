@@ -208,6 +208,7 @@ fun ReaderScreen(graph: AppGraph, bookId: String, onBack: () -> Unit, onOpenChar
                 speaking = false; speakBlock = -1; speakRange = null; resumeIdx = 0; chromeVisible = true
                 if (chapterIdx < chapters.lastIndex) { chapterIdx++; pendingAutoplay = true }
             },
+            onUnavailable = { pausePlay(); chromeVisible = true },
         )
     }
 
