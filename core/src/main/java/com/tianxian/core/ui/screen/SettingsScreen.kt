@@ -7,14 +7,22 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Style
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -27,22 +35,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.CircleShape
+import androidx.core.content.ContextCompat
 import com.tianxian.core.di.AppGraph
 import com.tianxian.core.ui.markdownNotes
-import com.tianxian.core.update.UpdateController
 import com.tianxian.core.ui.theme.APP_THEMES
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
 import com.tianxian.core.ui.theme.themeById
+import com.tianxian.core.update.UpdateController
 import com.tianxian.core.widget.WidgetUpdater
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Settings is a small **hub**: a short, scannable list of categories, each opening its own focused
@@ -54,32 +63,32 @@ fun SettingsScreen(graph: AppGraph, onOpen: (String) -> Unit) {
     val x = Theme.x
     Column(Modifier.fillMaxSize().background(x.bg).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         ScreenHeader("Settings")
-        HubRow("🎨", "Appearance", "Theme, trial sounds, and home-screen widgets") { onOpen("settings/appearance") }
+        HubRow(Icons.Outlined.Palette, "Appearance", "Theme, trial sounds, and home-screen widgets") { onOpen("settings/appearance") }
         Spacer(Modifier.height(12.dp))
-        HubRow("🎴", "Study & review", "Recall target, batch sizes, and daily reminders") { onOpen("settings/study") }
+        HubRow(Icons.Outlined.Style, "Study & review", "Recall target, batch sizes, and daily reminders") { onOpen("settings/study") }
         Spacer(Modifier.height(12.dp))
-        HubRow("💾", "Backup & restore", "Export, import, automatic backups, and reset") { onOpen("settings/backup") }
+        HubRow(Icons.Outlined.Save, "Backup & restore", "Export, import, automatic backups, and reset") { onOpen("settings/backup") }
         Spacer(Modifier.height(12.dp))
-        HubRow("⬆", "Updates", "Check for and install new versions") { onOpen("settings/updates") }
+        HubRow(Icons.Outlined.SystemUpdate, "Updates", "Check for and install new versions") { onOpen("settings/updates") }
         Spacer(Modifier.height(12.dp))
-        HubRow("📜", "Guide & about", "The recommended path, open data, and credits") { onOpen("settings/about") }
+        HubRow(Icons.Outlined.AutoStories, "Guide & about", "The recommended path, open data, and credits") { onOpen("settings/about") }
         Spacer(Modifier.height(30.dp))
     }
 }
 
 /** One tappable category row on the Settings hub. */
 @Composable
-private fun HubRow(emoji: String, title: String, subtitle: String, onClick: () -> Unit) {
+private fun HubRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val x = Theme.x
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface)
+    Row(Modifier.fillMaxWidth().panel(x, 16.dp)
         .clickable { onClick() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(emoji, fontSize = 22.sp)
+        Icon(icon, null, tint = x.gold, modifier = Modifier.size(25.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             Text(subtitle, color = x.textSoft, fontSize = 13.sp, lineHeight = 18.sp)
         }
-        Text("›", color = x.gold, fontSize = 22.sp)
+        Chevron()
     }
 }
 
@@ -106,7 +115,7 @@ fun AppearanceSettingsScreen(graph: AppGraph, themeId: String, onSetTheme: (Stri
 
     SettingsPage("Appearance", onBack = onBack) {
         // App skin
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("Theme", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             val current = themeById(themeId)
             Text("${current.hanzi} · ${current.label} — ${current.blurb}", color = x.textSoft, fontSize = 13.sp)
@@ -124,7 +133,7 @@ fun AppearanceSettingsScreen(graph: AppGraph, themeId: String, onSetTheme: (Stri
                         ) {
                             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(9.dp)).background(t.colors.surface2),
                                 contentAlignment = Alignment.Center) {
-                                Text(t.hanzi, fontFamily = SerifSC, color = t.colors.gold, fontSize = 20.sp,
+                                Text(t.hanzi, fontFamily = KaiSC, color = t.colors.gold, fontSize = 20.sp,
                                     fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -138,7 +147,7 @@ fun AppearanceSettingsScreen(graph: AppGraph, themeId: String, onSetTheme: (Stri
 
         // Interactive sounds
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp),
+        Row(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Trial sounds", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
@@ -154,7 +163,7 @@ fun AppearanceSettingsScreen(graph: AppGraph, themeId: String, onSetTheme: (Stri
 
         // Widget appearance
         Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("Home-screen widget", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             Text("Skin for the cultivation widget. “Match app” follows your theme above; " +
                 "pick a fixed skin (e.g. a light one) if your home screen calls for it.",
@@ -165,8 +174,7 @@ fun AppearanceSettingsScreen(graph: AppGraph, themeId: String, onSetTheme: (Stri
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 widgetOptions.forEach { (key, label) ->
                     val sel = widgetTheme == key
-                    Box(Modifier.clip(RoundedCornerShape(12.dp))
-                        .background(if (sel) x.cinnabar else x.surface2)
+                    Box(Modifier.panel(x, 12.dp, if (sel) x.cinnabar else x.surface2)
                         .clickable {
                             widgetTheme = key; settings.widgetThemeKey = key
                             WidgetUpdater.refresh(context)
@@ -197,7 +205,7 @@ fun StudySettingsScreen(graph: AppGraph, onBack: () -> Unit) {
 
     SettingsPage("Study & review", onBack = onBack) {
         // Review difficulty (FSRS desired retention)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("Target memory strength", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             Text("Higher means shorter gaps and more frequent reviews — safer, but more work. " +
                 "Early reviews of a new card are always kept close together until it proves it has stuck.",
@@ -219,7 +227,7 @@ fun StudySettingsScreen(graph: AppGraph, onBack: () -> Unit) {
 
         // New-card batch size (HSK "add next N")
         Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("New cards per batch", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             Text("How many words the vocabulary lists add to your review deck each time you tap " +
                 "“add next batch”. Smaller batches keep new material manageable.",
@@ -241,7 +249,7 @@ fun StudySettingsScreen(graph: AppGraph, onBack: () -> Unit) {
 
         // Radical trial batch size
         Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("Radicals per trial", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             Text("How many radicals each Cultivation trial covers. Changing this re-forms the trials and " +
                 "resets track progress.", color = x.textSoft, fontSize = 13.sp, lineHeight = 19.sp)
@@ -262,7 +270,7 @@ fun StudySettingsScreen(graph: AppGraph, onBack: () -> Unit) {
 
         // Reminders
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp),
+        Row(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Review reminders", color = x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
@@ -334,7 +342,7 @@ fun BackupSettingsScreen(graph: AppGraph, onBack: () -> Unit) {
     }
 
     SettingsPage("Backup & restore", onBack = onBack) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("Your progress — every card, review, known character and book — exports to one " +
                 "portable JSON file. Move it to a new phone and import to pick up exactly where you left off.",
                 color = x.textSoft, fontSize = 13.sp, lineHeight = 19.sp)
@@ -371,8 +379,7 @@ fun BackupSettingsScreen(graph: AppGraph, onBack: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("Daily" to 24, "Every 3 days" to 72, "Weekly" to 168).forEach { (label, hrs) ->
                         val sel = intervalHours == hrs
-                        Box(Modifier.clip(RoundedCornerShape(12.dp))
-                            .background(if (sel) x.cinnabar else x.surface2)
+                        Box(Modifier.panel(x, 12.dp, if (sel) x.cinnabar else x.surface2)
                             .clickable { intervalHours = hrs; settings.backupIntervalHours = hrs }
                             .padding(horizontal = 14.dp, vertical = 8.dp)) {
                             Text(label, color = if (sel) Color.White else x.textSoft, fontSize = 13.sp,
@@ -400,9 +407,9 @@ fun BackupSettingsScreen(graph: AppGraph, onBack: () -> Unit) {
 
         // Reset progress — kept with the data-management tools.
         Spacer(Modifier.height(20.dp))
-        Text("Reset", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = x.text)
+        Text("Reset", fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = x.text)
         Spacer(Modifier.height(8.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
             Text("Start over. This permanently erases your learning progress and cannot be undone — " +
                 "export a backup first if you might want it back.",
                 color = x.textSoft, fontSize = 13.sp, lineHeight = 19.sp)
@@ -423,7 +430,7 @@ fun BackupSettingsScreen(graph: AppGraph, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showReset = false },
             containerColor = x.surface,
-            title = { Text("Reset progress?", color = x.text, fontFamily = SerifSC,
+            title = { Text("Reset progress?", color = x.text, fontFamily = KaiSC,
                 fontWeight = FontWeight.SemiBold, fontSize = 18.sp) },
             text = {
                 Text("This can't be undone — export a backup first if unsure.\n\n" +
@@ -461,14 +468,14 @@ fun AboutSettingsScreen(graph: AppGraph, onBack: () -> Unit, onOpenGuide: () -> 
     val x = Theme.x
     SettingsPage("Guide & about", onBack = onBack) {
         // The handbook — the most useful thing here, so it leads.
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface2)
+        Row(Modifier.fillMaxWidth().panel(x, 16.dp, x.surface2)
             .clickable { onOpenGuide() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("📜 ${graph.config.appName}'s Path · 指南", color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Text("${graph.config.appName}'s Path · 指南", color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Text("The recommended workflow for reading webnovels — what to learn, in what order, and why the sounds matter.",
                     color = x.textSoft, fontSize = 13.sp, lineHeight = 18.sp)
             }
-            Text("›", color = x.gold, fontSize = 22.sp)
+            Chevron()
         }
         Spacer(Modifier.height(20.dp))
         AboutCard(graph.config.appName, "A free, offline-first app for learning to read Chinese web novels — pinyin first, characters by their components, frequency-ordered vocabulary, spaced repetition, and a friction-free reader.")
@@ -498,7 +505,7 @@ private fun UpdatesSection(graph: AppGraph) {
         else -> null
     }
 
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
         Text("Installed version ${installed.first}", color = x.textSoft, fontSize = 14.sp)
 
         if (offered != null) {
@@ -542,7 +549,7 @@ private fun UpdatesSection(graph: AppGraph) {
 @Composable
 private fun SettingButton(label: String, bg: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val x = Theme.x
-    Box(modifier.clip(RoundedCornerShape(14.dp)).background(bg).clickable { onClick() }
+    Box(modifier.panel(x, 14.dp, bg).clickable { onClick() }
         .padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
         Text(label, color = x.text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
@@ -551,7 +558,7 @@ private fun SettingButton(label: String, bg: Color, modifier: Modifier = Modifie
 @Composable
 private fun AboutCard(title: String, body: String) {
     val x = Theme.x
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().panel(x, 16.dp).padding(16.dp)) {
         Text(title, color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         Spacer(Modifier.height(4.dp))
         Text(body, color = x.textSoft, fontSize = 13.sp, lineHeight = 19.sp)

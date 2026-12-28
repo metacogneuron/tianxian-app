@@ -21,8 +21,9 @@ import com.tianxian.core.data.content.DictEntry
 import com.tianxian.core.data.content.Gloss
 import com.tianxian.core.di.AppGraph
 import com.tianxian.core.srs.CardType
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,8 +48,7 @@ fun DictionaryScreen(graph: AppGraph, onOpenChar: (String) -> Unit) {
 
     Column(Modifier.fillMaxSize().background(x.bg).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(14.dp))
-        Text("The Lexicon · 字典", color = x.gold, fontSize = 14.sp)
-        Text("Dictionary", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = x.text)
+        Text("Dictionary", fontFamily = KaiSC, fontSize = 32.sp, color = x.text)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = query, onValueChange = { query = it },
@@ -86,11 +86,11 @@ fun DictionaryScreen(graph: AppGraph, onOpenChar: (String) -> Unit) {
 private fun EntryRow(e: DictEntry, graph: AppGraph, onOpenChar: (String) -> Unit,
                      isMined: Boolean, onMine: () -> Unit) {
     val x = Theme.x
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface).padding(14.dp),
+    Row(Modifier.fillMaxWidth().panel(x, 16.dp).padding(14.dp),
         verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(e.simplified, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+                Text(e.simplified, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
                     color = if (e.simplified.length == 1) x.cinnabar else x.text,
                     modifier = if (e.simplified.length == 1) Modifier.clickable { onOpenChar(e.simplified) } else Modifier)
                 if (e.traditional.isNotEmpty() && e.traditional != e.simplified) {
@@ -106,9 +106,9 @@ private fun EntryRow(e: DictEntry, graph: AppGraph, onOpenChar: (String) -> Unit
             Text(Gloss.display(e.gloss), color = x.textSoft, fontSize = 14.sp, lineHeight = 20.sp)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(start = 8.dp)) {
-            Text("🔊", fontSize = 22.sp, modifier = Modifier.clickable {
+            SpeakButton(22.dp) {
                 graph.appScope.launch { graph.speaker.speak(graph.dictionary.audioTextFor(e.simplified, e.pinyin)) }
-            }.padding(top = 4.dp))
+            }
             Spacer(Modifier.height(10.dp))
             Box(Modifier.clip(RoundedCornerShape(10.dp)).background(if (isMined) x.surface2 else x.cinnabar)
                 .clickable(enabled = !isMined) { onMine() }.padding(horizontal = 11.dp, vertical = 6.dp)) {

@@ -5,12 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -26,8 +24,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.PathParser
 import com.tianxian.core.data.content.StrokeData
 import com.tianxian.core.di.AppGraph
-import com.tianxian.core.ui.theme.SerifSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -77,7 +75,7 @@ fun WritingScreen(graph: AppGraph, ch: String, onBack: () -> Unit, onOpenChar: (
                 d.strokes.map { PathParser.createPathFromPathData(it).asComposePath() }
             }
             Box(
-                Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(x.surface)
+                Modifier.fillMaxWidth().aspectRatio(1f).panel(x, 20.dp)
                     .pointerInput(ch) {
                         detectDragGestures(
                             onDragStart = { current = listOf(it) },
@@ -120,22 +118,22 @@ fun WritingScreen(graph: AppGraph, ch: String, onBack: () -> Unit, onOpenChar: (
             Spacer(Modifier.height(12.dp))
             // Manual stepping takes over from the auto-play.
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Pill("◁ Step", x.surface2, Modifier.weight(1f)) { playing = false; if (shown > 0) shown-- }
-                Pill("Step ▷", x.surface2, Modifier.weight(1f)) { playing = false; if (shown < d.strokes.size) shown++ }
+                Pill("Step back", x.surface2, Modifier.weight(1f)) { playing = false; if (shown > 0) shown-- }
+                Pill("Step forward", x.surface2, Modifier.weight(1f)) { playing = false; if (shown < d.strokes.size) shown++ }
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Reset returns to a blank slate to practice on: no revealed strokes, no
                 // animation, no ink — just the faint guide. Replay is for the animation.
-                Pill("↺ Reset", x.surface2, Modifier.weight(1f)) {
+                Pill("Reset", x.surface2, Modifier.weight(1f)) {
                     playing = false; shown = 0; traces = emptyList(); current = emptyList()
                 }
-                Pill(if (playing) "▶ Playing…" else "▶ Replay", x.cinnabar, Modifier.weight(1f), white = true) {
+                Pill(if (playing) "Playing…" else "Replay", x.cinnabar, Modifier.weight(1f), white = true) {
                     if (!playing) { traces = emptyList(); current = emptyList(); playing = true }
                 }
             }
             Spacer(Modifier.height(14.dp))
-            Text("View character details ›", color = x.jade, fontSize = 14.sp,
+            Text("View character details", color = x.jade, fontSize = 14.sp,
                 modifier = Modifier.clickable { onOpenChar(ch) })
         }
         Spacer(Modifier.height(20.dp))
@@ -145,7 +143,7 @@ fun WritingScreen(graph: AppGraph, ch: String, onBack: () -> Unit, onOpenChar: (
 @Composable
 private fun Pill(label: String, bg: Color, modifier: Modifier = Modifier, white: Boolean = false, onClick: () -> Unit) {
     val x = Theme.x
-    Box(modifier.clip(RoundedCornerShape(14.dp)).background(bg).clickable { onClick() }.padding(vertical = 13.dp),
+    Box(modifier.panel(x, 14.dp, bg).clickable { onClick() }.padding(vertical = 13.dp),
         contentAlignment = Alignment.Center) {
         Text(label, color = if (white) Color.White else x.text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }

@@ -12,7 +12,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,13 +31,16 @@ import com.tianxian.core.data.content.Gloss
 import com.tianxian.core.data.content.HskWord
 import com.tianxian.core.di.AppGraph
 import com.tianxian.core.srs.CardType
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.displayFont
+import com.tianxian.core.ui.theme.panel
 import com.tianxian.core.ui.theme.promptWash
+import com.tianxian.core.ui.theme.tile
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.random.Random
 
 private val LEVELS = listOf(
     "new-1" to "HSK 1", "new-2" to "HSK 2", "new-3" to "HSK 3", "new-4" to "HSK 4",
@@ -123,7 +129,7 @@ private fun LevelsBrowse(
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LEVELS.forEach { (key, label) ->
                     val sel = key == level
-                    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) x.cinnabar else x.surface)
+                    Box(Modifier.panel(x, 12.dp, if (sel) x.cinnabar else x.surface)
                         .clickable { onLevel(key) }.padding(horizontal = 16.dp, vertical = 9.dp)) {
                         Text(label, color = if (sel) Color.White else x.textSoft, fontSize = 14.sp,
                             fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
@@ -132,7 +138,7 @@ private fun LevelsBrowse(
             }
             Spacer(Modifier.height(10.dp))
             // The recommended structured path: learn sounds + meanings in groups, gated by a trial.
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface2)
+            Column(Modifier.fillMaxWidth().panel(x, 16.dp, x.surface2)
                 .clickable { onTrack() }.padding(15.dp)) {
                 Text("🧭 Guided cultivation", color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                 Text("Learn $STUDY_GROUP words at a time — their sounds and meanings — then pass a trial to seal them into review and unlock the next group.",
@@ -143,17 +149,13 @@ private fun LevelsBrowse(
             Spacer(Modifier.height(6.dp))
             // progress through the level's deck-able words
             if (words.isNotEmpty()) {
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)).background(x.surface)) {
-                    Box(Modifier.fillMaxWidth(minedCount.toFloat() / words.size).fillMaxHeight()
-                        .clip(RoundedCornerShape(6.dp)).background(x.jade))
-                }
+                ProgressTrack(minedCount.toFloat() / words.size, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
                 Text("$minedCount of ${words.size} in your deck", color = x.textFaint, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
             }
             val enabled = nextBatch > 0 && !adding
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                .background(if (enabled) x.surface2 else x.surface)
+            Box(Modifier.fillMaxWidth().panel(x, 14.dp, if (enabled) x.surface2 else x.surface)
                 .clickable(enabled = enabled) {
                     adding = true
                     scope.launch {
@@ -174,11 +176,11 @@ private fun LevelsBrowse(
         }
         items(words) { w ->
             val isMined = mined[w.word] == true
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(x.surface).padding(14.dp),
+            Row(Modifier.fillMaxWidth().panel(x, 14.dp).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 HanziLinks(w.word, onOpenChar, fontSize = 26.sp, color = x.text)
                 Spacer(Modifier.width(10.dp))
-                Text("🔊", fontSize = 16.sp, modifier = Modifier.clickable { speakWord(graph, w.word, w.pinyin) })
+                SpeakButton(20.dp) { speakWord(graph, w.word, w.pinyin) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(w.pinyin, color = x.gold, fontSize = 14.sp)
@@ -233,27 +235,22 @@ private fun CharacterTrackScreen(
             val isFrontier = i == unlocked && !passed
             val allMined = group.isNotEmpty() && group.all { mined[it.word] == true }
             val first = i * STUDY_GROUP + 1
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .background(if (isFrontier) x.surface2 else x.surface)
+            Row(Modifier.fillMaxWidth().panel(x, 16.dp, if (isFrontier) x.promptWash(x.gold) else x.promptWash(x.surface))
                 .clickable(enabled = !locked) { onSession(i) }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(46.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (locked) x.surface else x.bg), contentAlignment = Alignment.Center) {
-                    Text(if (locked) "🔒" else "${i + 1}", fontFamily = SerifSC,
-                        fontSize = if (locked) 18.sp else 20.sp, color = if (passed) x.jade else x.gold)
+                Box(Modifier.size(46.dp).tile(x, 12.dp, if (locked) x.surface else x.bg), contentAlignment = Alignment.Center) {
+                    if (locked) Icon(Icons.Outlined.Lock, "Locked", tint = x.textFaint, modifier = Modifier.size(20.dp))
+                    else Text("${i + 1}", fontFamily = KaiSC, fontSize = 22.sp, color = if (passed) x.jade else x.gold)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Group ${i + 1}  ·  words $first–${first + group.size - 1}" + if (allMined) "  · in deck" else "",
                         color = if (locked) x.textFaint else x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                    Text(group.take(8).joinToString(" ") { it.word }, fontFamily = SerifSC,
+                    Text(group.take(8).joinToString(" ") { it.word }, fontFamily = KaiSC,
                         color = if (locked) x.textFaint else x.textSoft, fontSize = 15.sp, maxLines = 1)
                     if (best > 0) {
                         Spacer(Modifier.height(6.dp))
-                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(5.dp)).background(x.bg)) {
-                            Box(Modifier.fillMaxWidth(best / 100f).fillMaxHeight()
-                                .clip(RoundedCornerShape(5.dp)).background(if (passed) x.jade else x.gold))
-                        }
+                        ProgressTrack(best / 100f, Modifier.fillMaxWidth())
                     }
                 }
                 Spacer(Modifier.width(10.dp))
@@ -262,8 +259,8 @@ private fun CharacterTrackScreen(
                         passed -> "✓ $best%"
                         locked -> ""
                         best > 0 -> "$best%"
-                        isFrontier -> "begin ›"
-                        else -> "›"
+                        isFrontier -> "Begin"
+                        else -> "Open"
                     },
                     color = if (passed) x.jade else x.textSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
@@ -292,7 +289,7 @@ private fun CharacterSession(
     }
     if (group == null) {
         Box(Modifier.fillMaxSize().background(x.bg), Alignment.Center) {
-            Text("‹ back", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { onExit() })
+            BackLink("Back") { onExit() }
         }
         return
     }
@@ -314,14 +311,14 @@ private fun CharacterLearn(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             ScreenHeader("Group ${groupIdx + 1} · Learn",
-                "Tap 🔊 to hear each word, and any character to study it. When these feel familiar, begin the trial.", onExit)
+                "Tap the speaker to hear each word, and any character to study it. When these feel familiar, begin the trial.", onExit)
         }
         items(group) { w ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(x.surface).padding(14.dp),
+            Row(Modifier.fillMaxWidth().panel(x, 14.dp).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 HanziLinks(w.word, onOpenChar, fontSize = 26.sp, color = x.text)
                 Spacer(Modifier.width(10.dp))
-                Text("🔊", fontSize = 16.sp, modifier = Modifier.clickable { speakWord(graph, w.word, w.pinyin) })
+                SpeakButton(20.dp) { speakWord(graph, w.word, w.pinyin) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(w.pinyin, color = x.gold, fontSize = 14.sp)
@@ -414,15 +411,12 @@ private fun CharacterTrial(
 
     Column(Modifier.fillMaxSize().background(x.bg).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("‹ groups", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { onExit() })
+            BackLink("Groups") { onExit() }
             Spacer(Modifier.width(14.dp))
             if (!finished) {
                 Text("${qIdx + 1} / ${questions.size}", color = x.textSoft, fontSize = 12.sp)
                 Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)).background(x.surface)) {
-                    Box(Modifier.fillMaxWidth(qIdx.toFloat() / questions.size).fillMaxHeight()
-                        .clip(RoundedCornerShape(6.dp)).background(x.gold))
-                }
+                ProgressTrack(qIdx.toFloat() / questions.size, Modifier.weight(1f))
             } else Spacer(Modifier.weight(1f))
         }
         Spacer(Modifier.height(24.dp))
@@ -432,7 +426,7 @@ private fun CharacterTrial(
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(if (brokeThrough) "突破！" else if (passed) "通过" else "未过",
-                        fontFamily = SerifSC, fontSize = 34.sp, color = if (passed) x.jade else x.cinnabar)
+                        fontFamily = KaiSC, fontSize = 34.sp, color = if (passed) x.jade else x.cinnabar)
                     Spacer(Modifier.height(10.dp))
                     Text("$finishedPct%  ·  $score / ${questions.size}", color = x.text, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(8.dp))
@@ -463,7 +457,7 @@ private fun CharacterTrial(
         }
 
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(optScroll)) {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(x.promptWash(x.gold)).padding(vertical = 26.dp),
+            Box(Modifier.fillMaxWidth().panel(x, 22.dp, x.promptWash(x.gold)).padding(vertical = 26.dp),
                 contentAlignment = Alignment.Center) {
                 when (q.kind) {
                     CKind.HANZI_TO_MEANING, CKind.HANZI_TO_PINYIN ->
@@ -471,13 +465,13 @@ private fun CharacterTrial(
                             Text(if (q.kind == CKind.HANZI_TO_MEANING) "what does this mean?" else "how is this read?",
                                 color = x.textFaint, fontSize = 12.sp, letterSpacing = 1.sp)
                             Spacer(Modifier.height(10.dp))
-                            Text(q.word.word, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold,
+                            Text(q.word.word, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold,
                                 fontSize = if (q.word.word.length <= 2) 64.sp else 44.sp, color = x.text)
                             // No replay on the reading question — hearing the word would hand over the
                             // pinyin answer. (You still hear it the instant you answer, so it still teaches.)
                             if (q.kind == CKind.HANZI_TO_MEANING) {
                                 Spacer(Modifier.height(8.dp))
-                                Text("🔊", fontSize = 24.sp, modifier = Modifier.clickable { speakWord(graph, q.word.word, q.word.pinyin) })
+                                SpeakButton(24.dp) { speakWord(graph, q.word.word, q.word.pinyin) }
                             }
                         }
                     CKind.MEANING_TO_HANZI ->
@@ -511,15 +505,14 @@ private fun CharacterTrial(
                     else -> x.surface
                 }
                 val fg = if (reveal && (isAnswer || opt == selected)) Color.White else x.text
-                Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(14.dp))
-                    .background(bg).clickable(enabled = selected == null) {
+                Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).panel(x, 14.dp, bg).clickable(enabled = selected == null) {
                         selected = opt
                         val right = opt == q.answer
                         if (right) score++
                         if (right) graph.soundFx.correct() else graph.soundFx.wrong()   // interactive cue
                         speakWord(graph, q.word.word, q.word.pinyin)   // hear the word the moment you answer
                     }.padding(vertical = 15.dp, horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                    Text(opt, fontFamily = SerifSC,
+                    Text(opt, fontFamily = displayFont(opt),
                         fontSize = if (hanziOptions) 28.sp else 16.sp, color = fg,
                         fontWeight = if (hanziOptions) FontWeight.SemiBold else FontWeight.Normal)
                 }
@@ -528,7 +521,7 @@ private fun CharacterTrial(
             // reveal card — names the word, its sound and meaning, so every question teaches all three
             if (selected != null) {
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(x.surface).padding(14.dp),
+                Row(Modifier.fillMaxWidth().panel(x, 14.dp).padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     HanziLinks(q.word.word, onOpenChar, fontSize = 28.sp, color = x.gold)
                     Spacer(Modifier.width(12.dp))
@@ -536,7 +529,7 @@ private fun CharacterTrial(
                         Text(q.word.pinyin, color = x.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         Text(Gloss.display(q.word.meaning), color = x.textSoft, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2)
                     }
-                    Text("🔊", fontSize = 22.sp, modifier = Modifier.clickable { speakWord(graph, q.word.word, q.word.pinyin) })
+                    SpeakButton(22.dp) { speakWord(graph, q.word.word, q.word.pinyin) }
                 }
             }
         }
@@ -577,7 +570,8 @@ private fun CharacterTrial(
 
 @Composable
 private fun SessionButton(label: String, bg: Color, fg: Color, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(16.dp)).background(bg).clickable { onClick() }
+    val x = Theme.x
+    Box(modifier.panel(x, 16.dp, bg).clickable { onClick() }
         .padding(vertical = 14.dp, horizontal = 20.dp), contentAlignment = Alignment.Center) {
         Text(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }

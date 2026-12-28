@@ -18,8 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.ui.inlineMarkdown
 import com.tianxian.core.ui.theme.Brush
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.tile
 
 private data class Slide(val glyph: String, val title: String, val body: String)
 
@@ -46,12 +47,12 @@ fun Onboarding(appName: String, onFinish: () -> Unit) {
     val slide = slides[i]
     Column(Modifier.fillMaxSize().background(x.bg).padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(150.dp).clip(RoundedCornerShape(36.dp)).background(x.surface2),
+        Box(Modifier.size(150.dp).tile(x, 36.dp),
             contentAlignment = Alignment.Center) {
             Text(slide.glyph, fontFamily = Brush, fontSize = 96.sp, color = x.gold)
         }
         Spacer(Modifier.height(36.dp))
-        Text(slide.title, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+        Text(slide.title, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
             color = x.text, textAlign = TextAlign.Center)
         Spacer(Modifier.height(14.dp))
         Text(inlineMarkdown(slide.body), color = x.textSoft, fontSize = 15.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)

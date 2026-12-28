@@ -6,12 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -20,8 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.data.Cultivation
 import com.tianxian.core.ui.theme.Brush
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
 
 /** What triggered the overlay: a new realm (major) or a new sub-stage within a realm (minor). */
 data class BreakthroughInfo(val rank: Cultivation.Rank, val major: Boolean)
@@ -52,7 +51,7 @@ fun BreakthroughOverlay(info: BreakthroughInfo, onDismiss: () -> Unit) {
             Modifier.scale(0.86f + 0.14f * appear).padding(36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(if (major) "境界突破" else "修为精进", fontFamily = SerifSC, color = x.cinnabar,
+            Text(if (major) "境界突破" else "修为精进", fontFamily = KaiSC, color = x.cinnabar,
                 fontSize = if (major) 18.sp else 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 6.sp)
             Text(if (major) "REALM BREAKTHROUGH" else "STAGE ADVANCED", color = x.textFaint,
                 fontSize = 10.sp, letterSpacing = 3.sp)
@@ -60,7 +59,7 @@ fun BreakthroughOverlay(info: BreakthroughInfo, onDismiss: () -> Unit) {
 
             Text(rank.realm.hanzi, fontFamily = Brush, color = x.gold, fontSize = if (major) 104.sp else 72.sp)
             Spacer(Modifier.height(14.dp))
-            Text(rank.realm.name, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold,
+            Text(rank.realm.name, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold,
                 color = x.text, fontSize = if (major) 26.sp else 21.sp)
             Text(rank.stageLabel, color = x.cinnabar, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(16.dp))
@@ -72,7 +71,7 @@ fun BreakthroughOverlay(info: BreakthroughInfo, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.height(30.dp))
             Box(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(x.cinnabar)
+                Modifier.panel(x, 16.dp, x.cinnabar)
                     .clickable { onDismiss() }.padding(horizontal = 34.dp, vertical = 13.dp),
             ) {
                 Text("Continue", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)

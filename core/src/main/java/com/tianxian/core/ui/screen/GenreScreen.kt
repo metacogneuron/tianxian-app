@@ -21,10 +21,10 @@ import com.tianxian.core.data.content.GenreTerm
 import com.tianxian.core.data.content.Gloss
 import com.tianxian.core.di.AppGraph
 import com.tianxian.core.srs.CardType
-import com.tianxian.core.ui.theme.Brush
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
 import com.tianxian.core.ui.theme.heroWash
+import com.tianxian.core.ui.theme.panel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,35 +75,28 @@ fun CultivationScreen(graph: AppGraph, onBack: () -> Unit, onOpenChar: (String) 
 
         // ── HERO: current rank ───────────────────────────────────────────
         item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(x.heroWash()).padding(22.dp)) {
-                Text("YOUR CULTIVATION", color = x.textSoft, fontSize = 11.sp, letterSpacing = 2.sp)
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(rank.realm.hanzi, fontFamily = Brush, fontSize = 64.sp, color = x.gold)
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(rank.realm.name, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = x.text)
-                        Text(rank.stageLabel, color = x.cinnabar, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(rank.realm.note, color = x.textSoft, fontSize = 13.sp, lineHeight = 19.sp)
-                Spacer(Modifier.height(16.dp))
+            Column(Modifier.fillMaxWidth().panel(x, 24.dp, x.heroWash(), elevation = 10.dp)) {
+                MountainScene(rank.realm.index, Modifier.fillMaxWidth().height(300.dp))
+                Column(Modifier.padding(22.dp)) {
+                    Text(rank.realm.hanzi, fontFamily = KaiSC, fontSize = 50.sp, color = x.gold)
+                    Text(rank.realm.name, fontFamily = KaiSC, fontSize = 22.sp, color = x.text)
+                    Text(rank.stageLabel, color = x.cinnabar, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(12.dp))
+                    Text(rank.realm.note, color = x.textSoft, fontSize = 13.sp, lineHeight = 19.sp)
+                    Spacer(Modifier.height(16.dp))
 
-                // progress within current sub-stage
-                if (rank.isPeak) {
-                    Text("You have reached Great Perfection. The mortal world holds nothing more to read.",
-                        color = x.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                } else {
-                    val span = (rank.stageEnd ?: rank.score) - rank.stageStart
-                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(6.dp)).background(x.bg)) {
-                        Box(Modifier.fillMaxWidth(rank.progress).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(x.jade))
+                    // progress within current sub-stage
+                    if (rank.isPeak) {
+                        Text("You have reached Great Perfection. The mortal world holds nothing more to read.",
+                            color = x.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    } else {
+                        ProgressTrack(rank.progress, Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(6.dp))
+                        val toStage = ((rank.stageEnd ?: rank.score) - rank.score).coerceAtLeast(0)
+                        Text("修为 ${rank.score}  ·  $toStage to the next stage" +
+                            (rank.nextRealm?.let { nr -> "  ·  ${rank.toNextRealm} to break through to ${nr.name}" } ?: ""),
+                            color = x.textFaint, fontSize = 12.sp)
                     }
-                    Spacer(Modifier.height(6.dp))
-                    val toStage = ((rank.stageEnd ?: rank.score) - rank.score).coerceAtLeast(0)
-                    Text("修为 ${rank.score}  ·  $toStage to the next stage" +
-                        (rank.nextRealm?.let { nr -> "  ·  ${rank.toNextRealm} to break through to ${nr.name}" } ?: ""),
-                        color = x.textFaint, fontSize = 12.sp)
                 }
             }
         }
@@ -127,7 +120,7 @@ fun CultivationScreen(graph: AppGraph, onBack: () -> Unit, onOpenChar: (String) 
         // ── the ladder as a scoreboard ───────────────────────────────────
         item {
             Spacer(Modifier.height(6.dp))
-            Text("The Ladder", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = x.text)
+            Text("The Ladder", fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = x.text)
             Text("Nine realms from mortal to immortal. Your climb is the long one — reaching Tribulation means reading native novels with ease.",
                 color = x.textFaint, fontSize = 12.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(4.dp))
@@ -143,7 +136,7 @@ fun CultivationScreen(graph: AppGraph, onBack: () -> Unit, onOpenChar: (String) 
         // ── genre lexicon, ordered by difficulty ─────────────────────────
         item {
             Spacer(Modifier.height(14.dp))
-            Text("Genre Lexicon", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = x.text)
+            Text("Genre Lexicon", fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = x.text)
             Text("The genre's signature vocabulary, easiest (most common) first. Learn these and your cultivation climbs faster. Tap to hear; + to study.",
                 color = x.textFaint, fontSize = 12.sp, lineHeight = 17.sp)
             Spacer(Modifier.height(4.dp))
@@ -153,7 +146,7 @@ fun CultivationScreen(graph: AppGraph, onBack: () -> Unit, onOpenChar: (String) 
             if (list.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(8.dp))
-                    Text(label, fontFamily = SerifSC, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = x.text)
+                    Text(label, fontFamily = KaiSC, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = x.text)
                     Spacer(Modifier.height(4.dp))
                 }
                 items(list) { tw ->
@@ -176,8 +169,8 @@ fun CultivationScreen(graph: AppGraph, onBack: () -> Unit, onOpenChar: (String) 
 @Composable
 private fun Contribution(label: String, value: Int, contrib: String, accent: Color, modifier: Modifier) {
     val x = Theme.x
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(x.surface).padding(13.dp)) {
-        Text("$value", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = accent)
+    Column(modifier.panel(x, 16.dp).padding(13.dp)) {
+        Text("$value", fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = accent)
         Text(label, color = x.textSoft, fontSize = 11.sp, lineHeight = 14.sp)
         Text("$contrib 修为", color = x.textFaint, fontSize = 10.sp)
     }
@@ -191,23 +184,22 @@ private fun RealmRow(hanzi: String, name: String, note: String, entry: Int, atta
     Row(Modifier.fillMaxWidth()) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(40.dp)) {
             Box(Modifier.size(36.dp).clip(RoundedCornerShape(50)).background(nodeColor), contentAlignment = Alignment.Center) {
-                Text(if (attained) "✓" else hanzi.take(1), fontFamily = SerifSC,
+                Text(if (attained) "✓" else hanzi.take(1), fontFamily = KaiSC,
                     color = if (isCurrent || attained) Color(0xFFF4E4C4) else x.textFaint,
                     fontWeight = FontWeight.Bold, fontSize = if (attained) 16.sp else 18.sp)
             }
             if (!last) Box(Modifier.width(2.dp).height(40.dp).background(if (attained) x.jadeDeep else x.line))
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-            .background(if (isCurrent) x.surface2 else x.surface).padding(14.dp)) {
+        Column(Modifier.weight(1f).panel(x, 16.dp, if (isCurrent) x.surface2 else x.surface).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$hanzi  $name", fontFamily = SerifSC,
+                Text("$hanzi  $name", fontFamily = KaiSC,
                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium, fontSize = 16.sp,
                     color = if (!attained && !isCurrent) x.textFaint else x.text)
                 Spacer(Modifier.weight(1f))
                 if (isCurrent && stageLabel != null) Text(stageLabel, color = x.cinnabar, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 else if (attained) Text("attained", color = x.jade, fontSize = 11.sp)
-                else Text("🔒 $entry 修为", color = x.textFaint, fontSize = 11.sp)
+                else Text("$entry 修为", color = x.textFaint, fontSize = 11.sp)
             }
             if (isCurrent) {
                 Spacer(Modifier.height(4.dp))
@@ -221,11 +213,11 @@ private fun RealmRow(hanzi: String, name: String, note: String, entry: Int, atta
 private fun TermRow(t: GenreTerm, isMined: Boolean, onOpenChar: (String) -> Unit,
                     onHear: () -> Unit, onMine: () -> Unit) {
     val x = Theme.x
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(x.surface).padding(12.dp),
+    Row(Modifier.fillMaxWidth().panel(x, 14.dp).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         HanziLinks(t.word, onOpenChar, fontSize = 20.sp, color = x.text, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(8.dp))
-        Text("🔊", fontSize = 14.sp, modifier = Modifier.clickable { onHear() })
+        SpeakButton(20.dp) { onHear() }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(t.pinyin, color = x.gold, fontSize = 14.sp)

@@ -13,7 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.data.content.Gloss
@@ -21,8 +23,9 @@ import com.tianxian.core.data.user.CardEntity
 import com.tianxian.core.di.AppGraph
 import com.tianxian.core.srs.GradeProjection
 import com.tianxian.core.srs.Rating
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
 import com.tianxian.core.ui.theme.promptWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -75,7 +78,7 @@ fun ReviewScreen(graph: AppGraph, onOpenChar: (String) -> Unit = {}) {
     if (card == null) {
         Box(Modifier.fillMaxSize().background(x.bg).padding(22.dp), Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (reviewed > 0) "复习完毕" else "无卡片", fontFamily = SerifSC, fontSize = 30.sp, color = x.gold)
+                Text(if (reviewed > 0) "复习完毕" else "无卡片", fontFamily = KaiSC, fontSize = 30.sp, color = x.gold)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     when {
@@ -88,9 +91,9 @@ fun ReviewScreen(graph: AppGraph, onOpenChar: (String) -> Unit = {}) {
                 )
                 if (deckHasCards) {
                     Spacer(Modifier.height(22.dp))
-                    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(x.surface)
+                    Box(Modifier.panel(x, 16.dp)
                         .clickable { reviewAhead() }.padding(horizontal = 22.dp, vertical = 13.dp)) {
-                        Text("⚡ Review ahead", color = x.gold, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text("Review ahead", color = x.gold, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("Drill the next cards early — they'll reschedule as normal.",
@@ -122,14 +125,9 @@ fun ReviewScreen(graph: AppGraph, onOpenChar: (String) -> Unit = {}) {
 
     Column(Modifier.fillMaxSize().background(x.bg).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${idx + 1} / $total", color = x.textSoft, fontSize = 12.sp)
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)).background(x.surface)) {
-                Box(Modifier.fillMaxWidth((idx).toFloat() / total).fillMaxHeight()
-                    .clip(RoundedCornerShape(6.dp)).background(x.gold))
-            }
-            Spacer(Modifier.width(10.dp))
-            Text("FSRS v6", color = x.gold, fontSize = 12.sp)
+            ProgressTrack(idx.toFloat() / total, Modifier.weight(1f))
+            Spacer(Modifier.width(14.dp))
+            Text("${idx + 1} of $total", color = x.textSoft, fontSize = 13.sp)
         }
         Spacer(Modifier.height(22.dp))
 
@@ -137,63 +135,68 @@ fun ReviewScreen(graph: AppGraph, onOpenChar: (String) -> Unit = {}) {
         // controls out of reach. Short cards still sit centred.
         val cardScroll = rememberScrollState()
         LaunchedEffect(card.id, flipped) { cardScroll.scrollTo(0) }
-        Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(26.dp))
-            .background(x.promptWash(if (flipped) x.jade else x.gold))
-            .clickable { flipped = true }, contentAlignment = Alignment.Center) {
-            Column(
-                Modifier.verticalScroll(cardScroll).padding(vertical = 24.dp, horizontal = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(card.frontRef, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold,
-                    fontSize = if (card.frontRef.length <= 2) 96.sp else 56.sp, color = x.text)
-                if (flipped) {
-                    Spacer(Modifier.height(18.dp))
-                    val parts = card.backRef.split(" · ", limit = 2)
-                    val storedGloss = parts.getOrElse(1) { card.backRef }
-                    // Repair legacy / cross-ref-only cards on the fly: when the stored gloss is
-                    // nothing but metadata ("surname An", "old variant of …"), pull the word's real
-                    // dictionary gloss instead. Old cards minted before the gloss fallback (v10.4),
-                    // including those carried over from the Scholar rebrand, froze the noise in.
-                    val gloss by produceState(storedGloss, card.id) {
-                        value = if (Gloss.hasRealSense(storedGloss)) storedGloss
-                            else withContext(Dispatchers.IO) {
-                                graph.dictionary.resolvedGloss(card.frontRef)
-                                    .takeIf { Gloss.hasRealSense(it) } ?: storedGloss
-                            }
+        val waiting = (total - idx - 1).coerceIn(0, 2)
+        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
+            if (waiting > 1) Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = 2.6f }.panel(x, 26.dp))
+            if (waiting > 0) Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = -1.8f }.panel(x, 26.dp))
+            Box(Modifier.fillMaxSize().panel(x, 26.dp, x.promptWash(if (flipped) x.jade else x.gold), elevation = 10.dp)
+                .clickable { flipped = true }, contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier.verticalScroll(cardScroll).padding(vertical = 24.dp, horizontal = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    val cell = when (card.frontRef.length) { 1 -> 196.dp; 2 -> 132.dp; 3 -> 92.dp; 4 -> 70.dp; else -> null }
+                    if (cell != null) Row(horizontalArrangement = Arrangement.spacedBy((-1).dp)) {
+                        card.frontRef.forEach { PracticeGrid(it.toString(), cell) }
+                    } else Text(card.frontRef, fontFamily = KaiSC, fontSize = 44.sp, color = x.text, textAlign = TextAlign.Center)
+                    if (flipped) {
+                        Spacer(Modifier.height(18.dp))
+                        val parts = card.backRef.split(" · ", limit = 2)
+                        val storedGloss = parts.getOrElse(1) { card.backRef }
+                        // Repair legacy / cross-ref-only cards on the fly: when the stored gloss is
+                        // nothing but metadata ("surname An", "old variant of …"), pull the word's real
+                        // dictionary gloss instead. Old cards minted before the gloss fallback (v10.4),
+                        // including those carried over from the Scholar rebrand, froze the noise in.
+                        val gloss by produceState(storedGloss, card.id) {
+                            value = if (Gloss.hasRealSense(storedGloss)) storedGloss
+                                else withContext(Dispatchers.IO) {
+                                    graph.dictionary.resolvedGloss(card.frontRef)
+                                        .takeIf { Gloss.hasRealSense(it) } ?: storedGloss
+                                }
+                        }
+                        Text(parts.getOrElse(0) { "" }, color = x.gold, fontSize = 28.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Text(coreGloss(gloss), color = x.text, fontSize = 17.sp,
+                            modifier = Modifier.padding(horizontal = 24.dp))
+                        Spacer(Modifier.height(12.dp))
+                        SpeakButton(28.dp) {
+                            val py = parts.getOrElse(0) { "" }
+                            graph.appScope.launch { graph.speaker.speak(graph.dictionary.audioTextFor(card.frontRef, py)) }
+                        }
+                        if (card.frontRef.any { it.code in 0x4E00..0x9FFF }) {
+                            Spacer(Modifier.height(14.dp))
+                            Text("Study character", color = x.textFaint, fontSize = 12.sp)
+                            Spacer(Modifier.height(4.dp))
+                            HanziLinks(card.frontRef, onOpenChar, fontSize = 22.sp, color = x.jade)
+                        }
+                    } else {
+                        Spacer(Modifier.height(18.dp))
+                        Text("Tap to reveal", color = x.textFaint, fontSize = 13.sp)
                     }
-                    Text(parts.getOrElse(0) { "" }, color = x.gold, fontSize = 24.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text(coreGloss(gloss), color = x.text, fontSize = 17.sp,
-                        modifier = Modifier.padding(horizontal = 24.dp))
-                    Spacer(Modifier.height(12.dp))
-                    Text("🔊", fontSize = 26.sp, modifier = Modifier.clickable {
-                        // polyphone-safe: a lone char is spoken with the reading this card shows
-                        val py = parts.getOrElse(0) { "" }
-                        graph.appScope.launch { graph.speaker.speak(graph.dictionary.audioTextFor(card.frontRef, py)) }
-                    })
-                    if (card.frontRef.any { it.code in 0x4E00..0x9FFF }) {
-                        Spacer(Modifier.height(14.dp))
-                        Text("study character", color = x.textFaint, fontSize = 11.sp, letterSpacing = 1.sp)
-                        Spacer(Modifier.height(4.dp))
-                        HanziLinks(card.frontRef, onOpenChar, fontSize = 22.sp, color = x.jade)
-                    }
-                } else {
-                    Spacer(Modifier.height(18.dp))
-                    Text("tap to reveal", color = x.textFaint, fontSize = 12.sp, letterSpacing = 2.sp)
                 }
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
         if (flipped) {
-            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth().panel(x, 22.dp).padding(5.dp)) {
                 GradeButton(projections, Rating.AGAIN, "Again", x.cinnabar, Modifier.weight(1f)) { onGrade(it) }
                 GradeButton(projections, Rating.HARD, "Hard", x.gold, Modifier.weight(1f)) { onGrade(it) }
                 GradeButton(projections, Rating.GOOD, "Good", x.jade, Modifier.weight(1f)) { onGrade(it) }
                 GradeButton(projections, Rating.EASY, "Easy", Color(0xFF6FA3C4), Modifier.weight(1f)) { onGrade(it) }
             }
         } else {
-            Spacer(Modifier.height(58.dp))
+            Spacer(Modifier.height(68.dp))
         }
     }
 }
@@ -203,11 +206,12 @@ private fun GradeButton(projections: List<GradeProjection>, rating: Rating, labe
                         accent: Color, modifier: Modifier, onGrade: (Rating) -> Unit) {
     val x = Theme.x
     val interval = projections.firstOrNull { it.rating == rating }?.intervalLabel ?: ""
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(x.surface)
-        .clickable { onGrade(rating) }.padding(vertical = 12.dp, horizontal = 4.dp),
+    Column(modifier.clip(RoundedCornerShape(17.dp))
+        .background(if (rating == Rating.GOOD) accent.copy(alpha = 0.2f) else Color.Transparent)
+        .clickable { onGrade(rating) }.padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(interval, color = x.textSoft, fontSize = 10.sp)
+        Text(interval, color = x.textSoft, fontSize = 12.sp)
     }
 }
 

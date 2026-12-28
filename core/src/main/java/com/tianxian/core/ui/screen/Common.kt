@@ -7,12 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
-import androidx.compose.ui.text.font.FontWeight
+import com.tianxian.core.ui.theme.displayFont
 
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? = null) {
@@ -20,10 +21,10 @@ fun ScreenHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? 
     Column {
         Spacer(Modifier.height(14.dp))
         if (onBack != null) {
-            Text("‹ back", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { onBack() })
+            BackLink("Back") { onBack() }
             Spacer(Modifier.height(6.dp))
         }
-        Text(title, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, color = x.text)
+        Text(title, fontFamily = displayFont(title), fontSize = 30.sp, color = x.text)
         if (subtitle != null) Text(subtitle, color = x.textSoft, fontSize = 14.sp, lineHeight = 20.sp)
         Spacer(Modifier.height(10.dp))
     }
@@ -43,7 +44,7 @@ fun HanziLinks(
     onOpenChar: (String) -> Unit,
     fontSize: TextUnit,
     color: Color = Theme.x.text,
-    fontFamily: FontFamily = SerifSC,
+    fontFamily: FontFamily = KaiSC,
     fontWeight: FontWeight = FontWeight.Normal,
 ) {
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

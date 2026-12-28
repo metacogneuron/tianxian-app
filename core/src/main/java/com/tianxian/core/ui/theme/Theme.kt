@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.R
@@ -77,15 +78,13 @@ fun themeById(id: String?): AppTheme = APP_THEMES.firstOrNull { it.id == id } ?:
 
 val LocalXColors = staticCompositionLocalOf { DarkX }
 
-/* Use the platform CJK fonts (Android ships Noto Serif/Sans CJK). The reader uses
-   the serif family for a real-book feel; UI uses sans. No font assets required —
-   so the project compiles and renders Chinese out of the box. Drop custom .ttf
-   into res/font and swap these for FontFamily(Font(...)) to refine later. */
 val SerifSC = FontFamily.Serif
 val SansSC = FontFamily.SansSerif
-val Brush = FontFamily.Serif   // placeholder for Ma Shan Zheng brush accent
-/** Bundled LXGW WenKai — an open (OFL) Kai/楷 face, the marquee custom reading font. */
 val KaiSC = FontFamily(Font(R.font.lxgw_wenkai))
+val Brush = KaiSC
+
+fun displayFont(text: String): FontFamily =
+    if (text.any { it in '\u00C0'..'\u02AF' }) SansSC else KaiSC
 
 /** Reader font family for a stored preference key (serif | sans | kai | mono). */
 fun readerFont(key: String): FontFamily = when (key) {
@@ -109,10 +108,10 @@ fun readerPalette(key: String, x: XColors): ReaderColors = when (key) {
 }
 
 private val XTypography = Typography(
-    displayLarge = TextStyle(fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 64.sp),
-    headlineMedium = TextStyle(fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp),
-    titleMedium = TextStyle(fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
-    bodyLarge = TextStyle(fontFamily = SerifSC, fontSize = 21.sp, lineHeight = 38.sp),
+    displayLarge = TextStyle(fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 64.sp),
+    headlineMedium = TextStyle(fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 26.sp),
+    titleMedium = TextStyle(fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
+    bodyLarge = TextStyle(fontFamily = SansSC, fontSize = 15.sp, fontSynthesis = FontSynthesis.None),
     bodyMedium = TextStyle(fontFamily = SansSC, fontSize = 15.sp, lineHeight = 22.sp),
     labelSmall = TextStyle(fontFamily = SansSC, fontSize = 11.sp),
 )

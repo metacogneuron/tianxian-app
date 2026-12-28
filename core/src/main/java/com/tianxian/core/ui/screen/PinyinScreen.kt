@@ -4,18 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.di.AppGraph
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
+import com.tianxian.core.ui.theme.tile
 
 /* Stage 0 — the sound system. Every example is tappable to hear it (TTS). The goal
    is recognition of all initials/finals and confident production of the four tones. */
@@ -63,10 +63,10 @@ fun PinyinScreen(graph: AppGraph, onBack: () -> Unit) {
 
         item { LessonLabel("The four tones (+ a neutral tone)") }
         items4(TONES) { t ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface)
+            Row(Modifier.fillMaxWidth().panel(x, 16.dp)
                 .clickable { graph.speaker.speak(t.example) }.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(x.surface2), contentAlignment = Alignment.Center) {
-                    Text(t.mark, fontFamily = SerifSC, fontSize = 30.sp, color = x.gold)
+                Box(Modifier.size(52.dp).tile(x, 12.dp), contentAlignment = Alignment.Center) {
+                    Text(t.mark,  fontSize = 30.sp, color = x.gold)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
@@ -74,7 +74,7 @@ fun PinyinScreen(graph: AppGraph, onBack: () -> Unit) {
                     Text(t.desc, color = x.textSoft, fontSize = 13.sp)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(t.example, fontFamily = SerifSC, fontSize = 24.sp, color = x.text)
+                    Text(t.example, fontFamily = KaiSC, fontSize = 24.sp, color = x.text)
                     Text(t.gloss, color = x.textFaint, fontSize = 11.sp)
                 }
             }
@@ -92,7 +92,7 @@ fun PinyinScreen(graph: AppGraph, onBack: () -> Unit) {
         }
         item {
             Spacer(Modifier.height(10.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface2).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().panel(x, 16.dp, x.surface2).padding(16.dp)) {
                 Text("Tip", color = x.cinnabar, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 Text("A syllable = initial + final + tone. Practise saying the same syllable in all four tones until the contour feels automatic; tones carry meaning just like the consonants and vowels do.",
                     color = x.textSoft, fontSize = 14.sp, lineHeight = 21.sp)
@@ -104,7 +104,7 @@ fun PinyinScreen(graph: AppGraph, onBack: () -> Unit) {
 
 @Composable
 private fun LessonLabel(text: String) {
-    Text(text, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Theme.x.text)
+    Text(text, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Theme.x.text)
     Spacer(Modifier.height(8.dp))
 }
 
@@ -115,11 +115,11 @@ private fun FlowChips(chips: List<Sound>, onTap: (Sound) -> Unit) {
     // wrapping rows, so all the sounds are visible at once instead of hiding in a long side-scroll
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         chips.forEach { s ->
-            Column(Modifier.clip(RoundedCornerShape(12.dp)).background(x.surface)
+            Column(Modifier.panel(x, 12.dp)
                 .clickable { onTap(s) }.padding(horizontal = 13.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(s.symbol, color = x.text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                Text("${s.hanzi} ${s.pinyin}", fontFamily = SerifSC, color = x.gold, fontSize = 11.sp)
+                Text("${s.hanzi} ${s.pinyin}", color = x.gold, fontSize = 11.sp)
             }
         }
     }

@@ -3,19 +3,18 @@ package com.tianxian.core.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.ui.inlineMarkdown
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
 import com.tianxian.core.ui.theme.heroWash
+import com.tianxian.core.ui.theme.panel
 
 /**
  * The in-app handbook: why the curriculum is shaped the way it is, the recommended day-to-day
@@ -34,8 +33,8 @@ fun GuideScreen(appName: String, onBack: () -> Unit) {
         }
 
         item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(x.heroWash()).padding(18.dp)) {
-                Text("Do I need the sounds, or just the meanings?", fontFamily = SerifSC,
+            Column(Modifier.fillMaxWidth().panel(x, 20.dp, x.heroWash()).padding(18.dp)) {
+                Text("Do I need the sounds, or just the meanings?", fontFamily = KaiSC,
                     fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = x.text)
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -128,8 +127,8 @@ fun GuideScreen(appName: String, onBack: () -> Unit) {
 @Composable
 private fun GuideSection(title: String, accent: Color, body: String) {
     val x = Theme.x
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(x.surface).padding(18.dp)) {
-        Text(title, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = accent)
+    Column(Modifier.fillMaxWidth().panel(x, 20.dp).padding(18.dp)) {
+        Text(title, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = accent)
         Spacer(Modifier.height(8.dp))
         Text(inlineMarkdown(body), color = x.textSoft, fontSize = 14.sp, lineHeight = 21.sp)
     }

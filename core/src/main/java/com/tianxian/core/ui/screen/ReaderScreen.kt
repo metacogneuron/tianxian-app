@@ -14,30 +14,41 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,18 +58,21 @@ import com.tianxian.core.model.ImageBlock
 import com.tianxian.core.model.TextBlock
 import com.tianxian.core.reader.ingest.ImageStore
 import com.tianxian.core.srs.CardType
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.ReaderColors
-import com.tianxian.core.ui.theme.SerifSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.displayFont
+import com.tianxian.core.ui.theme.panel
 import com.tianxian.core.ui.theme.readerFont
 import com.tianxian.core.ui.theme.readerPalette
+import com.tianxian.core.ui.theme.tile
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * How far (pixels) a *single continuous drag* must pull past a chapter edge before flowing to the
@@ -67,7 +81,9 @@ import java.io.File
  */
 private const val CHAPTER_ADVANCE_PX = 300f
 
-private data class Tok(val text: String, val isWord: Boolean, val start: Int, val end: Int)
+private data class Tok(val text: String, val isWord: Boolean, val start: Int, val end: Int) {
+    fun isKnown(known: Set<String>) = text.all { it.toString() in known }
+}
 private data class Popup(val word: String, val pinyin: String, val gloss: String,
                          val tags: List<String>, val examples: List<com.tianxian.core.data.content.Sentence>,
                          val mined: Boolean,
@@ -316,25 +332,18 @@ fun ReaderScreen(graph: AppGraph, bookId: String, onBack: () -> Unit, onOpenChar
         // *unconsumed* and reach our nestedScroll.onPostScroll — that's what powers
         // "keep scrolling to continue". With overscroll on, the stretch silently eats them.
         CompositionLocalProvider(LocalOverscrollConfiguration provides null) {
-        LazyColumn(state = lazyState, modifier = Modifier.fillMaxSize().nestedScroll(nested).padding(horizontal = 22.dp),
-            contentPadding = PaddingValues(top = 14.dp, bottom = 96.dp)) {
+        LazyColumn(state = lazyState, modifier = Modifier.fillMaxSize().nestedScroll(nested).padding(horizontal = 26.dp),
+            contentPadding = PaddingValues(top = 66.dp, bottom = 120.dp)) {
 
             item {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Text("‹ back", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { stopPlay(); onBack() })
-                    Text(title, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-                        color = palette.text, maxLines = 1)
-                }
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(4.dp)).background(x.surface)) {
-                    Box(Modifier.fillMaxWidth(coverage).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(x.jade))
-                }
+                ProgressTrack(coverage, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
                 Text("${(coverage * 100).toInt()}% of characters here are yours · tap any word",
                     color = palette.textSoft, fontSize = 12.sp)
                 Spacer(Modifier.height(18.dp))
                 chapter.title?.let {
-                    Text(it, fontFamily = fontFamily, fontWeight = FontWeight.Bold, fontSize = (fontSize + 2).sp, color = palette.text)
+                    Text(it, fontFamily = fontFamily, fontWeight = FontWeight.Bold, fontSize = (fontSize + 5).sp,
+                        lineHeight = ((fontSize + 5) * 1.4f).sp, color = palette.text)
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -342,7 +351,7 @@ fun ReaderScreen(graph: AppGraph, bookId: String, onBack: () -> Unit, onOpenChar
             itemsIndexed(chapter.blocks) { i, block ->
                 when (block) {
                     is TextBlock -> TextBlockView(
-                        toks = blockToks[i] ?: emptyList(), raw = block.text, known = known, palette = palette,
+                        toks = blockToks[i] ?: emptyList(), raw = block.text, known = known, palette = palette, ruleColor = x.gold.copy(alpha = 0.55f),
                         fontFamily = fontFamily, fontSize = fontSize, lineMul = lineMul,
                         highlight = if (i == speakBlock) speakRange else null, highlightColor = hi,
                         onWord = { w -> scope.launch { popup = buildPopup(graph, w) } },
@@ -355,15 +364,15 @@ fun ReaderScreen(graph: AppGraph, bookId: String, onBack: () -> Unit, onOpenChar
             item {
                 Spacer(Modifier.height(24.dp))
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                    NavBtn("‹ prev", enabled = chapterIdx > 0) { goPrev() }
+                    NavBtn("Previous", enabled = chapterIdx > 0) { goPrev() }
                     Text("${chapterIdx + 1} / ${chapters.size}", color = palette.textSoft, fontSize = 13.sp,
                         modifier = Modifier.align(Alignment.CenterVertically))
-                    NavBtn("next ›", enabled = chapterIdx < chapters.lastIndex) { goNext() }
+                    NavBtn("Next", enabled = chapterIdx < chapters.lastIndex) { goNext() }
                 }
                 if (chapterIdx < chapters.lastIndex) {
                     Spacer(Modifier.height(8.dp))
-                    Text("keep scrolling to continue ↓", color = palette.textFaint, fontSize = 11.sp,
-                        modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Text("Keep scrolling to continue", color = palette.textFaint, fontSize = 11.sp,
+                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
             }
         }
@@ -378,33 +387,35 @@ fun ReaderScreen(graph: AppGraph, bookId: String, onBack: () -> Unit, onOpenChar
             })
         }
 
-        // floating controls: read-aloud + typography — auto-hide while scrolling down so they never
-        // sit on top of the chapter-nav row at the bottom of the page
-        AnimatedVisibility(visible = chromeVisible, modifier = Modifier.align(Alignment.BottomEnd)) {
-            Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                RoundBtn("Aa", x.surface2, x.text) { showControls = true }
-                // paused = stopped mid-chapter with the highlight still parked on a sentence
-                val paused = !speaking && speakBlock >= 0
-                when {
-                    speaking ->
-                        // ↺ restart · ‹‹ back a sentence · pause · skip a sentence ›› — under the Aa pill
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RoundBtn("↺", x.surface2, x.text, size = 44) { chromeTouch++; play(0) }
-                            RoundBtn("⏮", x.surface2, x.text, size = 44) { chromeTouch++; skip(-1) }
-                            RoundBtn("❚❚", x.cinnabar, Color.White) { pausePlay() }
-                            RoundBtn("⏭", x.surface2, x.text, size = 44) { chromeTouch++; skip(1) }
-                        }
-                    paused ->
-                        // ↺ restart the chapter · ▶ resume from where it was paused
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RoundBtn("↺", x.surface2, x.text, size = 44) { play(0) }
-                            RoundBtn("▶", x.cinnabar, Color.White) { play(resumeIdx) }
-                        }
-                    else ->
-                        // fresh chapter: ▶ reads from the top
-                        RoundBtn("▶", x.cinnabar, Color.White) { play(0) }
+        AnimatedVisibility(visible = chromeVisible, modifier = Modifier.align(Alignment.TopCenter)) {
+            Row(Modifier.fillMaxWidth().background(palette.bg).padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { stopPlay(); onBack() }) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back", tint = palette.text)
                 }
+                Text(title, fontFamily = displayFont(title), fontSize = 18.sp, color = palette.text, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showControls = true }) {
+                    Icon(Icons.Outlined.FormatSize, "Reading settings", tint = palette.text)
+                }
+            }
+        }
+
+        AnimatedVisibility(visible = chromeVisible && utts.isNotEmpty(), modifier = Modifier.align(Alignment.BottomCenter)) {
+            Row(Modifier.padding(18.dp).fillMaxWidth().panel(x, 36.dp, elevation = 12.dp)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                PlayerButton(Icons.Outlined.Replay, "Restart chapter") { chromeTouch++; play(0) }
+                PlayerButton(Icons.Outlined.SkipPrevious, "Previous sentence", enabled = speaking) { chromeTouch++; skip(-1) }
+                Box(Modifier.size(50.dp).panel(x, 25.dp, x.cinnabar)
+                    .clickable { if (speaking) pausePlay() else play(if (speakBlock >= 0) resumeIdx else 0) },
+                    contentAlignment = Alignment.Center) {
+                    Icon(if (speaking) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        if (speaking) "Pause" else "Read aloud", tint = Color.White, modifier = Modifier.size(28.dp))
+                }
+                PlayerButton(Icons.Outlined.SkipNext, "Next sentence", enabled = speaking) { chromeTouch++; skip(1) }
+                Text("${(if (speakBlock >= 0) resumeIdx else 0) + 1} / ${utts.size}", color = x.textSoft, fontSize = 13.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 48.dp))
             }
         }
 
@@ -426,7 +437,7 @@ fun ReaderScreen(graph: AppGraph, bookId: String, onBack: () -> Unit, onOpenChar
 /** A paragraph rendered as individually tappable words, with the read-aloud sentence highlighted. */
 @Composable
 private fun TextBlockView(
-    toks: List<Tok>, raw: String, known: Set<String>, palette: ReaderColors,
+    toks: List<Tok>, raw: String, known: Set<String>, palette: ReaderColors, ruleColor: Color,
     fontFamily: FontFamily, fontSize: Int, lineMul: Float,
     highlight: IntRange?, highlightColor: Color, onWord: (String) -> Unit,
 ) {
@@ -438,7 +449,7 @@ private fun TextBlockView(
                 val style = when {
                     lit -> SpanStyle(color = palette.text, background = highlightColor, fontWeight = FontWeight.Medium)
                     !t.isWord -> SpanStyle(color = palette.text)
-                    t.text.all { it.toString() in known } -> SpanStyle(color = palette.textFaint)
+                    t.isKnown(known) -> SpanStyle(color = palette.textSoft)
                     else -> SpanStyle(color = palette.text, fontWeight = FontWeight.Medium)
                 }
                 if (t.isWord) pushStringAnnotation("w", t.text)
@@ -448,11 +459,23 @@ private fun TextBlockView(
         }
     }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val rules = remember(layout, toks, known) {
+        val l = layout ?: return@remember emptyList()
+        if (l.layoutInput.text.length < (toks.lastOrNull()?.end ?: 0)) return@remember emptyList()
+        toks.filter { it.isWord && !it.isKnown(known) }.flatMap { t ->
+            (t.start until t.end).groupBy { l.getLineForOffset(it) }.map { (line, at) ->
+                val y = l.getLineBaseline(line) + fontSize * 0.28f * l.layoutInput.density.density
+                Offset(l.getBoundingBox(at.first()).left, y) to Offset(l.getBoundingBox(at.last()).right, y)
+            }
+        }
+    }
     Text(
         text = annotated, color = palette.text, fontFamily = fontFamily,
         fontSize = fontSize.sp, lineHeight = (fontSize * lineMul).sp,
         onTextLayout = { layout = it },
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).pointerInput(annotated) {
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).drawBehind {
+            rules.forEach { (from, to) -> drawLine(ruleColor, from, to, 1.5.dp.toPx()) }
+        }.pointerInput(annotated) {
             detectTapGestures { pos ->
                 val off = layout?.getOffsetForPosition(pos) ?: return@detectTapGestures
                 annotated.getStringAnnotations("w", off, off).firstOrNull()?.let { onWord(it.item) }
@@ -512,9 +535,10 @@ private fun sentencesWithRanges(text: String): List<Pair<IntRange, String>> {
 }
 
 @Composable
-private fun RoundBtn(label: String, bg: Color, fg: Color, size: Int = 52, onClick: () -> Unit) {
-    Box(Modifier.size(size.dp).clip(CircleShape).background(bg).clickable { onClick() }, Alignment.Center) {
-        Text(label, color = fg, fontSize = (size * 0.35f).sp, fontWeight = FontWeight.Bold)
+private fun PlayerButton(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val x = Theme.x
+    IconButton(onClick = onClick, enabled = enabled) {
+        Icon(icon, label, tint = if (enabled) x.text else x.textFaint, modifier = Modifier.size(26.dp))
     }
 }
 
@@ -535,7 +559,7 @@ private fun ReaderControls(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = x.surface2) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 28.dp)) {
-            Text("Reading", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = x.text)
+            Text("Reading", fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = x.text)
             Spacer(Modifier.height(14.dp))
 
             ControlLabel("Font")
@@ -580,7 +604,7 @@ private fun ChipRow(options: List<Pair<String, String>>, selected: String, onPic
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (key, label) ->
             val sel = key == selected
-            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) x.cinnabar else x.surface)
+            Box(Modifier.panel(x, 12.dp, if (sel) x.cinnabar else x.surface)
                 .clickable { onPick(key) }.padding(horizontal = 16.dp, vertical = 9.dp)) {
                 Text(label, color = if (sel) Color.White else x.textSoft, fontSize = 14.sp,
                     fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
@@ -592,7 +616,7 @@ private fun ChipRow(options: List<Pair<String, String>>, selected: String, onPic
 @Composable
 private fun StepBtn(label: String, onClick: () -> Unit) {
     val x = Theme.x
-    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(x.surface).clickable { onClick() }, Alignment.Center) {
+    Box(Modifier.size(44.dp).tile(x, 12.dp, x.surface).clickable { onClick() }, Alignment.Center) {
         Text(label, color = x.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -606,22 +630,22 @@ private fun WordSheet(graph: AppGraph, p: Popup, source: String, onOpenChar: (St
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = x.surface2) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 28.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(p.word, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 40.sp, color = x.text)
+                Text(p.word, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 40.sp, color = x.text)
                 Spacer(Modifier.width(12.dp))
                 Text(p.pinyin, color = x.gold, fontSize = 20.sp)
                 Spacer(Modifier.weight(1f))
-                Text("🔊", fontSize = 24.sp, modifier = Modifier.clickable { graph.speaker.speak(p.audio) })
+                SpeakButton(24.dp) { graph.speaker.speak(p.audio) }
             }
             Spacer(Modifier.height(12.dp))
             Text(p.gloss, color = x.text, fontSize = 15.sp, lineHeight = 22.sp)
             if (p.examples.isNotEmpty()) {
                 Spacer(Modifier.height(14.dp))
-                Text("IN CONTEXT", color = x.textFaint, fontSize = 11.sp, letterSpacing = 2.sp)
+                Text("In context", fontFamily = KaiSC, color = x.text, fontSize = 17.sp)
                 Spacer(Modifier.height(6.dp))
                 p.examples.forEach { s ->
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(x.surface)
+                    Column(Modifier.fillMaxWidth().panel(x, 12.dp)
                         .clickable { graph.speaker.speak(s.zh) }.padding(11.dp)) {
-                        Text(s.zh, fontFamily = SerifSC, color = x.text, fontSize = 16.sp, lineHeight = 24.sp)
+                        Text(s.zh, fontFamily = KaiSC, color = x.text, fontSize = 16.sp, lineHeight = 24.sp)
                         Spacer(Modifier.height(3.dp))
                         Text(s.en, color = x.textSoft, fontSize = 12.sp, lineHeight = 17.sp)
                     }
@@ -630,7 +654,7 @@ private fun WordSheet(graph: AppGraph, p: Popup, source: String, onOpenChar: (St
             }
             if (p.word.length == 1) {
                 Spacer(Modifier.height(10.dp))
-                Text("View character: components & writing ›", color = x.jade, fontSize = 14.sp,
+                Text("View character: components & writing", color = x.jade, fontSize = 14.sp,
                     modifier = Modifier.clickable { val c = p.word; onDismiss(); onOpenChar(c) })
             }
             Spacer(Modifier.height(14.dp))

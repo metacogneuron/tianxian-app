@@ -10,8 +10,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,9 +29,12 @@ import com.tianxian.core.data.content.Radical
 import com.tianxian.core.data.content.RadicalName
 import com.tianxian.core.data.content.RadicalNames
 import com.tianxian.core.di.AppGraph
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.displayFont
+import com.tianxian.core.ui.theme.panel
 import com.tianxian.core.ui.theme.promptWash
+import com.tianxian.core.ui.theme.tile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -112,11 +117,11 @@ private fun RadicalsList(
             Spacer(Modifier.height(8.dp))
             // Two study paths — both learning-only; radicals never enter your review deck.
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(x.surface2)
+                Box(Modifier.weight(1f).panel(x, 14.dp, x.surface2)
                     .clickable { onFlashcards() }.padding(14.dp), contentAlignment = Alignment.Center) {
-                    Text("⚡ Flashcards", color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text("Flashcards", color = x.text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(x.cinnabar)
+                Box(Modifier.weight(1f).panel(x, 14.dp, x.cinnabar)
                     .clickable { onTrack() }.padding(14.dp), contentAlignment = Alignment.Center) {
                     Text("🧭 Cultivation trials", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 }
@@ -126,11 +131,11 @@ private fun RadicalsList(
         items(radicals) { r ->
             val isOpen = expanded == r.number
             val common = RadicalNames.forNumber(r.number)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(x.surface)
+            Column(Modifier.fillMaxWidth().panel(x, 16.dp)
                 .clickable { expanded = if (isOpen) null else r.number }.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)).background(x.surface2), contentAlignment = Alignment.Center) {
-                        Text(r.radical, fontFamily = SerifSC, fontSize = 26.sp, color = x.gold)
+                    Box(Modifier.size(46.dp).tile(x, 12.dp), contentAlignment = Alignment.Center) {
+                        Text(r.radical, fontFamily = KaiSC, fontSize = 26.sp, color = x.gold)
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
@@ -143,7 +148,7 @@ private fun RadicalsList(
                             Text(r.pinyin, color = x.textSoft, fontSize = 13.sp)
                         }
                     }
-                    Text("🔊", fontSize = 16.sp, modifier = Modifier.clickable { graph.speaker.speak(speakTarget(r, common)) })
+                    SpeakButton(20.dp) { graph.speaker.speak(speakTarget(r, common)) }
                     Spacer(Modifier.width(12.dp))
                     Text(if (isOpen) "▾" else "▸", color = x.textFaint, fontSize = 18.sp)
                 }
@@ -157,10 +162,10 @@ private fun RadicalsList(
                     } else {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ex.forEach { ci ->
-                                Column(Modifier.clip(RoundedCornerShape(12.dp)).background(x.surface2)
+                                Column(Modifier.panel(x, 12.dp, x.surface2)
                                     .clickable { onOpenChar(ci.char) }.padding(horizontal = 12.dp, vertical = 8.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(ci.char, fontFamily = SerifSC, fontSize = 24.sp, color = x.text)
+                                    Text(ci.char, fontFamily = KaiSC, fontSize = 24.sp, color = x.text)
                                     Text(ci.pinyin.take(8), color = x.gold, fontSize = 11.sp)
                                 }
                             }
@@ -206,15 +211,12 @@ private fun RadicalFlashcards(graph: AppGraph, radicals: List<Radical>, onExit: 
     val card = queue.getOrNull(pos)
     Column(Modifier.fillMaxSize().background(x.bg).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("‹ done", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { onExit() })
+            BackLink("Done") { onExit() }
             Spacer(Modifier.width(14.dp))
             if (card != null) {
                 Text("${pos + 1} / ${queue.size}", color = x.textSoft, fontSize = 12.sp)
                 Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)).background(x.surface)) {
-                    Box(Modifier.fillMaxWidth(pos.toFloat() / queue.size).fillMaxHeight()
-                        .clip(RoundedCornerShape(6.dp)).background(x.gold))
-                }
+                ProgressTrack(pos.toFloat() / queue.size, Modifier.weight(1f))
             } else {
                 Spacer(Modifier.weight(1f))
             }
@@ -224,7 +226,7 @@ private fun RadicalFlashcards(graph: AppGraph, radicals: List<Radical>, onExit: 
         if (card == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("学完了", fontFamily = SerifSC, fontSize = 30.sp, color = x.gold)
+                    Text("学完了", fontFamily = KaiSC, fontSize = 30.sp, color = x.gold)
                     Spacer(Modifier.height(8.dp))
                     Text("Studied $learned radicals this round.", color = x.textSoft, fontSize = 14.sp)
                     Spacer(Modifier.height(20.dp))
@@ -240,11 +242,10 @@ private fun RadicalFlashcards(graph: AppGraph, radicals: List<Radical>, onExit: 
         val common = RadicalNames.forNumber(card.number)
         val cardScroll = rememberScrollState()
         LaunchedEffect(card.number, flipped) { cardScroll.scrollTo(0) }
-        Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(26.dp))
-            .background(x.promptWash(if (flipped) x.jade else x.gold))
+        Box(Modifier.weight(1f).fillMaxWidth().panel(x, 26.dp, x.promptWash(if (flipped) x.jade else x.gold))
             .clickable { flipped = true }, contentAlignment = Alignment.Center) {
             Column(Modifier.verticalScroll(cardScroll).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(card.radical, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 96.sp, color = x.text)
+                Text(card.radical, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 96.sp, color = x.text)
                 if (flipped) {
                     Spacer(Modifier.height(18.dp))
                     Text(displayName(card, common), color = x.gold, fontSize = 24.sp, fontWeight = FontWeight.Medium)
@@ -256,7 +257,7 @@ private fun RadicalFlashcards(graph: AppGraph, radicals: List<Radical>, onExit: 
                     Text("#${card.number} · ${card.meaning}", color = x.text, fontSize = 16.sp,
                         modifier = Modifier.padding(horizontal = 16.dp))
                     Spacer(Modifier.height(14.dp))
-                    Text("🔊", fontSize = 26.sp, modifier = Modifier.clickable { graph.speaker.speak(speakTarget(card, common)) })
+                    SpeakButton(26.dp) { graph.speaker.speak(speakTarget(card, common)) }
                 } else {
                     Spacer(Modifier.height(18.dp))
                     Text("tap to reveal", color = x.textFaint, fontSize = 12.sp, letterSpacing = 2.sp)
@@ -282,7 +283,8 @@ private fun RadicalFlashcards(graph: AppGraph, radicals: List<Radical>, onExit: 
 
 @Composable
 private fun FlashButton(label: String, bg: Color, fg: Color, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.clip(RoundedCornerShape(16.dp)).background(bg).clickable { onClick() }
+    val x = Theme.x
+    Box(modifier.panel(x, 16.dp, bg).clickable { onClick() }
         .padding(vertical = 14.dp, horizontal = 20.dp), contentAlignment = Alignment.Center) {
         Text(label, color = fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }
@@ -309,27 +311,22 @@ private fun RadicalTrackScreen(graph: AppGraph, radicals: List<Radical>, onExit:
             val locked = i > unlocked
             val passed = best >= TRIAL_PASS
             val isFrontier = i == unlocked && !passed
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .background(if (isFrontier) x.surface2 else x.surface)
+            Row(Modifier.fillMaxWidth().panel(x, 16.dp, if (isFrontier) x.promptWash(x.gold) else x.promptWash(x.surface))
                 .clickable(enabled = !locked) { onTrial(i) }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(46.dp).clip(RoundedCornerShape(12.dp))
-                    .background(if (locked) x.surface else x.bg), contentAlignment = Alignment.Center) {
-                    Text(if (locked) "🔒" else "${i + 1}", fontFamily = SerifSC,
-                        fontSize = if (locked) 18.sp else 20.sp, color = if (passed) x.jade else x.gold)
+                Box(Modifier.size(46.dp).tile(x, 12.dp, if (locked) x.surface else x.bg), contentAlignment = Alignment.Center) {
+                    if (locked) Icon(Icons.Outlined.Lock, "Locked", tint = x.textFaint, modifier = Modifier.size(20.dp))
+                    else Text("${i + 1}", fontFamily = KaiSC, fontSize = 22.sp, color = if (passed) x.jade else x.gold)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Trial ${i + 1}  ·  radicals ${batch.first().number}–${batch.last().number}",
                         color = if (locked) x.textFaint else x.text, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                    Text(batch.take(8).joinToString(" ") { it.radical }, fontFamily = SerifSC,
+                    Text(batch.take(8).joinToString(" ") { it.radical }, fontFamily = KaiSC,
                         color = if (locked) x.textFaint else x.textSoft, fontSize = 15.sp, maxLines = 1)
                     if (best > 0) {
                         Spacer(Modifier.height(6.dp))
-                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(5.dp)).background(x.bg)) {
-                            Box(Modifier.fillMaxWidth(best / 100f).fillMaxHeight()
-                                .clip(RoundedCornerShape(5.dp)).background(if (passed) x.jade else x.gold))
-                        }
+                        ProgressTrack(best / 100f, Modifier.fillMaxWidth())
                     }
                 }
                 Spacer(Modifier.width(10.dp))
@@ -338,8 +335,8 @@ private fun RadicalTrackScreen(graph: AppGraph, radicals: List<Radical>, onExit:
                         passed -> "✓ $best%"
                         locked -> ""
                         best > 0 -> "$best%"
-                        isFrontier -> "begin ›"
-                        else -> "›"
+                        isFrontier -> "Begin"
+                        else -> "Open"
                     },
                     color = if (passed) x.jade else x.textSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
@@ -407,7 +404,7 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
 
     if (batch == null || batch.isEmpty()) {
         Box(Modifier.fillMaxSize().background(x.bg), Alignment.Center) {
-            Text("‹ back", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { onExit() })
+            BackLink("Back") { onExit() }
         }
         return
     }
@@ -426,15 +423,12 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
 
     Column(Modifier.fillMaxSize().background(x.bg).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("‹ trials", color = x.gold, fontSize = 14.sp, modifier = Modifier.clickable { onExit() })
+            BackLink("Trials") { onExit() }
             Spacer(Modifier.width(14.dp))
             if (!finished) {
                 Text("${qIdx + 1} / ${questions.size}", color = x.textSoft, fontSize = 12.sp)
                 Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(6.dp)).background(x.surface)) {
-                    Box(Modifier.fillMaxWidth(qIdx.toFloat() / questions.size).fillMaxHeight()
-                        .clip(RoundedCornerShape(6.dp)).background(x.gold))
-                }
+                ProgressTrack(qIdx.toFloat() / questions.size, Modifier.weight(1f))
             } else Spacer(Modifier.weight(1f))
         }
         Spacer(Modifier.height(24.dp))
@@ -444,7 +438,7 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(if (brokeThrough) "突破！" else if (passed) "通过" else "未过",
-                        fontFamily = SerifSC, fontSize = 34.sp, color = if (passed) x.jade else x.cinnabar)
+                        fontFamily = KaiSC, fontSize = 34.sp, color = if (passed) x.jade else x.cinnabar)
                     Spacer(Modifier.height(10.dp))
                     Text("$finishedPct%  ·  $score / ${questions.size}", color = x.text, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(8.dp))
@@ -476,11 +470,11 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
         }
         // prompt + options scroll if they don't fit, so the Next button is always reachable
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(optScroll)) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(x.promptWash(x.gold)).padding(vertical = 28.dp),
+        Box(Modifier.fillMaxWidth().panel(x, 22.dp, x.promptWash(x.gold)).padding(vertical = 28.dp),
             contentAlignment = Alignment.Center) {
             when (q.kind) {
                 RKind.GLYPH_TO_MEANING ->
-                    Text(q.prompt.radical, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 88.sp, color = x.text)
+                    Text(q.prompt.radical, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 88.sp, color = x.text)
                 RKind.MEANING_TO_GLYPH ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("which radical means", color = x.textFaint, fontSize = 12.sp, letterSpacing = 1.sp)
@@ -502,7 +496,7 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("how is this radical read?", color = x.textFaint, fontSize = 12.sp, letterSpacing = 1.sp)
                         Spacer(Modifier.height(10.dp))
-                        Text(q.prompt.radical, fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 76.sp, color = x.text)
+                        Text(q.prompt.radical, fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 76.sp, color = x.text)
                     }
             }
         }
@@ -518,15 +512,14 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
                 else -> x.surface
             }
             val fg = if (reveal && (isAnswer || opt == selected)) Color.White else x.text
-            Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(14.dp))
-                .background(bg).clickable(enabled = selected == null) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 5.dp).panel(x, 14.dp, bg).clickable(enabled = selected == null) {
                     selected = opt
                     val right = opt == q.answer
                     if (right) score++
                     if (right) graph.soundFx.correct() else graph.soundFx.wrong()   // interactive cue
                     graph.speaker.speak(speakTarget(q.prompt, common))   // hear it the moment you answer
                 }.padding(vertical = 15.dp, horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                Text(opt, fontFamily = SerifSC,
+                Text(opt, fontFamily = displayFont(opt),
                     fontSize = if (glyphOptions) 30.sp else 16.sp, color = fg,
                     fontWeight = if (glyphOptions) FontWeight.SemiBold else FontWeight.Normal)
             }
@@ -536,15 +529,15 @@ private fun RadicalTrial(graph: AppGraph, radicals: List<Radical>, batchIndex: I
         // question reinforces glyph ↔ name ↔ pronunciation regardless of what was asked.
         if (selected != null) {
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(x.surface).padding(14.dp),
+            Row(Modifier.fillMaxWidth().panel(x, 14.dp).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(q.prompt.radical, fontFamily = SerifSC, fontSize = 30.sp, color = x.gold)
+                Text(q.prompt.radical, fontFamily = KaiSC, fontSize = 30.sp, color = x.gold)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(displayName(q.prompt, common), color = x.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     Text("#${q.prompt.number} · ${q.prompt.meaning}", color = x.textSoft, fontSize = 12.sp, maxLines = 2)
                 }
-                Text("🔊", fontSize = 22.sp, modifier = Modifier.clickable { graph.speaker.speak(speakTarget(q.prompt, common)) })
+                SpeakButton(22.dp) { graph.speaker.speak(speakTarget(q.prompt, common)) }
             }
         }
         }   // end scrollable prompt+options column

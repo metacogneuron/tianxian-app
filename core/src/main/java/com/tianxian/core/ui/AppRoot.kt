@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -95,7 +97,7 @@ fun AppRoot(graph: AppGraph, themeId: String, onSetTheme: (String) -> Unit, star
     Scaffold(
         containerColor = x.bg,
         bottomBar = {
-            if (showBar) NavigationBar(containerColor = x.bg2, tonalElevation = 0.dp) {
+            if (showBar) NavigationBar(Modifier.shadow(16.dp), containerColor = x.bg2, tonalElevation = 0.dp) {
                 TABS.forEach { tab ->
                     val selected = current?.hierarchy?.any { it.route == tab.route } == true ||
                         (tab.route == "learn" && route?.startsWith("learn/") == true) ||
@@ -117,7 +119,7 @@ fun AppRoot(graph: AppGraph, themeId: String, onSetTheme: (String) -> Unit, star
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = x.cinnabar, selectedTextColor = x.cinnabar,
                             unselectedIconColor = x.textFaint, unselectedTextColor = x.textFaint,
-                            indicatorColor = x.surface),
+                            indicatorColor = Color.Transparent),
                     )
                 }
             }

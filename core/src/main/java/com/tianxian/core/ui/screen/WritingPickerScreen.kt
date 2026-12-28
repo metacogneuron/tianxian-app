@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxian.core.di.AppGraph
-import com.tianxian.core.ui.theme.SerifSC
+import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
+import com.tianxian.core.ui.theme.panel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -58,21 +58,21 @@ fun WritingPickerScreen(graph: AppGraph, onBack: () -> Unit, onPractice: (String
         )
         if (typed.isNotBlank()) {
             Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(x.cinnabar)
+            Box(Modifier.fillMaxWidth().panel(x, 14.dp, x.cinnabar)
                 .clickable { onPractice(typed) }.padding(14.dp), contentAlignment = Alignment.Center) {
                 Text("Practise  $typed", color = Color.White, fontWeight = FontWeight.SemiBold)
             }
         }
 
         Spacer(Modifier.height(16.dp))
-        Text("Common characters (HSK 1)", fontFamily = SerifSC, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = x.text)
+        Text("Common characters (HSK 1)", fontFamily = KaiSC, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = x.text)
         Spacer(Modifier.height(10.dp))
         LazyVerticalGrid(columns = GridCells.Adaptive(64.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(chars) { c ->
-                Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(x.surface)
+                Box(Modifier.aspectRatio(1f).panel(x, 14.dp)
                     .clickable { onPractice(c) }, contentAlignment = Alignment.Center) {
-                    Text(c, fontFamily = SerifSC, fontSize = 30.sp, color = x.text)
+                    Text(c, fontFamily = KaiSC, fontSize = 30.sp, color = x.text)
                 }
             }
         }
