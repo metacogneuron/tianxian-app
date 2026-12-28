@@ -1,4 +1,3 @@
 <resources>
-    <!-- Launcher name: the characters 天仙 (read "Tianxian", Heavenly Immortal). -->
-    <string name="app_name">天仙</string>
+    <string name="app_name">Tianxian</string>
 </resources>

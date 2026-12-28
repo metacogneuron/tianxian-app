@@ -187,7 +187,7 @@ parity is the remaining workstream:
 ├─ app-zh/src/main/                   # Tianxian — com.tianxian.app
 │  ├─ assets/{content.db,sentences.db}  # bundled Chinese data
 │  ├─ java/com/tianxian/app/TianxianApp.kt
-│  ├─ res/values/strings.xml          # app_name 天仙
+│  ├─ res/values/strings.xml          # app_name Tianxian
 │  └─ AndroidManifest.xml             # application + launcher activity
 ├─ app-ja/src/main/                   # Tensen — com.tensen.app
 │  ├─ assets/content.db               # stub (Japanese data pending)

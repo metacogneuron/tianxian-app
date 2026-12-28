@@ -10,7 +10,7 @@ enum class Lang { ZH, JA }
  * branding, the in-app updater's release channel, and backup tagging — is funnelled through
  * here so the shared `:core` code carries no hardcoded app name or repo.
  *
- * The launcher label (天仙) is a string resource per app module; [appName] is the
+ * The launcher label is a string resource per app module; [appName] is the
  * English-appropriate romanization used in body copy ("Tianxian" / "Tensen").
  */
 data class AppConfig(
