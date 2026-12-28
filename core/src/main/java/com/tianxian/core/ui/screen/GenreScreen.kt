@@ -25,6 +25,7 @@ import com.tianxian.core.ui.theme.KaiSC
 import com.tianxian.core.ui.theme.Theme
 import com.tianxian.core.ui.theme.heroWash
 import com.tianxian.core.ui.theme.panel
+import com.tianxian.core.ui.theme.promptWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -191,7 +192,7 @@ private fun RealmRow(hanzi: String, name: String, note: String, entry: Int, atta
             if (!last) Box(Modifier.width(2.dp).height(40.dp).background(if (attained) x.jadeDeep else x.line))
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f).panel(x, 16.dp, if (isCurrent) x.surface2 else x.surface).padding(14.dp)) {
+        Column(Modifier.weight(1f).panel(x, 16.dp, if (isCurrent) x.promptWash(x.gold) else x.promptWash(x.surface)).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("$hanzi  $name", fontFamily = KaiSC,
                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium, fontSize = 16.sp,
